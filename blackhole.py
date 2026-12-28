@@ -17,7 +17,8 @@ pygame.display.set_caption("Black Hole Paczyński-Witta Simulator")
 
 M,G,C=1,1,1
 r_to_center_M = 8
-playback_speed = 50
+DT = 0.1            # size of one physics step, never changes with speed
+playback_speed = 17
 PIXELS_PER_M = 10
 
 
@@ -35,13 +36,13 @@ class BlackHole:
         pygame.draw.circle(window, (255,165,0), (self.x, self.y) , 6*M * PIXELS_PER_M)
         pygame.draw.circle(window, (255,0,0), (self.x, self.y) , self.scaled_event_horizon)
     def update(self, dt):
-        print("")
+        pass
 class Object:
     def __init__(self, r_M, color):
         self.colorx,self.colory,self.colorz = color
         self.r_M = np.array([r_M,0])
         self.i_v = -math.sqrt(M*r_M) / (r_M - 2*M)
-        self.velocity = np.array([0,self.i_v])
+        self.velocity = np.array([0,self.i_v/1.1])
         self.positions = []
         self.line_layer = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
     def update(self, dt):
@@ -87,9 +88,9 @@ class Object:
 
 
 black_hole= BlackHole(SCREEN_WIDTH/2, SCREEN_HEIGHT/2)
-object1 = Object(11, (0,0,255))
-object2 = Object(13, (0,255,0))
-object3 = Object(12, (255,0,0))
+object1 = Object(17, (0,0,255))
+object2 = Object(15, (0,255,0))
+object3 = Object(20, (255,0,0))
 more_objects = [Object(random.randint(3,20), (random.randint(0,255),random.randint(0,255),random.randint(0,255))) for _ in range(random.randint(25,50))]
 reg_objects = [black_hole, object1, object2, object3]
 render = reg_objects
@@ -103,11 +104,11 @@ while True:
         if event.type == pygame.QUIT:
             pygame.quit()
             exit()
-    raw_dt = clock.tick(60) / 1000
-    dt = playback_speed * raw_dt
+    clock.tick(60)
     canvas.fill((0, 0, 0))
     for b in render[:]:
-        b.update(dt)
+        for _ in range(playback_speed):
+            b.update(DT)
         b.display(canvas, line_layer)
         if b is not black_hole and b.lightRect.colliderect(black_hole.blackholeRect):
             render.remove(b)
