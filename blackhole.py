@@ -17,8 +17,8 @@ pygame.display.set_caption("Black Hole Paczyński-Witta Simulator")
 
 M,G,C=1,1,1
 r_to_center_M = 8
-DT = 0.1            # size of one physics step, never changes with speed
-playback_speed = 17
+DT = .05            # size of one physics step, never changes with speed
+playback_speed = 5
 PIXELS_PER_M = 10
 
 
